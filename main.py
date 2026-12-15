@@ -1,18 +1,33 @@
 import os
-from pathlib import Path
 
-TEXT = """SAME FACE, EVERY SCENE: paste FACE+STYLE+LIGHT verbatim; vary only [slots]. New character = swap FACE.
-FACE Mira, 28: oval face, wide-set almond hazel eyes, straight dark brows, straight nose, fuller lower lip, mole left of chin, freckles, center-part chestnut hair to collarbone, skin texture.
-STYLE editorial realism, 85mm, muted teal/cream/rust, fine grain. LIGHT warm key camera-left 45°, cool fill, hair rim, 5200K, shadows right.
-TEMPLATE: [FACE][STYLE][LIGHT][POSE=3/4, chin level][WARDROBE=cream knit][SCENE=studio][CAMERA=eye-level MCU] --seed 417 --ref mira.png. Negative: other person, moved mole/hairline, plastic skin, extra fingers.
-SCENES: 1 studio, cream knit, seated, arms folded; 2 rainy cafe, rust coat, holding cup, gaze left; 3 rooftop dusk, teal scarf, laughing.
-CHECK pass/fail: mole/freckles present? eye spacing/brows/hairline same? key left, shadows right? palette teal/cream/rust, no creep? skin textured, hands sound? Fail: same seed, stronger ref, never reword FACE."""
+TEXT = """SAME-FACE FORMULA: lock identity, vary only the scene.
+
+ANCHOR (paste verbatim every time):
+"same woman, oval face, straight brows, mole below left eye, shoulder-length black hair, natural skin"
+STYLE LOCK:
+"soft editorial photo, 85mm, warm window light camera-left, cream palette, shallow depth of field"
+
+TEMPLATE:
+[ANCHOR], wearing [OUTFIT], [ACTION] in [LOCATION], [STYLE LOCK], seed [SEED], ref weight [0.7-0.9]; negative: different person, changed hairstyle, bad hands, extra fingers, text
+
+ONE CHARACTER, THREE SCENES (seed 4217):
+1. Cafe: cream knit, holding a cup by the window.
+2. Office: navy blazer, reviewing documents.
+3. Park: beige trench coat, walking with a tote.
+
+WORKFLOW: approve one portrait as reference; paste anchor+style verbatim; change one slot (outfit/action/location) at a time; keep seed/weight fixed.
+
+QUALITY CHECKLIST:
+[ ] Face/mole/brows/hair match reference; light+palette consistent
+[ ] Hands natural, no text/watermark; only intended slot changed
+"""
 
 
-def main() -> None:
-    out_dir = Path(os.environ.get("ENTRY_OUTPUT_DIR", "/output"))
-    out_dir.mkdir(parents=True, exist_ok=True)
-    (out_dir / "entry.txt").write_text(TEXT, encoding="utf-8")
+def main():
+    out_dir = os.environ.get("ENTRY_OUTPUT_DIR", "/output")
+    os.makedirs(out_dir, exist_ok=True)
+    with open(os.path.join(out_dir, "entry.txt"), "w", encoding="utf-8") as f:
+        f.write(TEXT)
 
 
 if __name__ == "__main__":
